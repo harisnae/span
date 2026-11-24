@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SPAN — Linear Algebra Engine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="meta">
+  <!-- TITLE -->
+  <div id="screen-title" class="screen">
+    <div class="tcard">
+      <h1>SPAN</h1>
+      <p class="tag">a linear algebra engine</p>
+      <p class="sub">You are the processor. The machines are broken.<br>
+      Every number they need — you compute. They only verify.</p>
+      <button id="btn-enter" class="big">ENTER THE SPAN</button>
+      <div class="howto">
+        <b>HOW IT WORKS</b><br>
+        • 7 districts · 4 depths each — all open, play any level you want<br>
+        • Read the scene, do the math on paper or in your head<br>
+        • Type answers with the keypad (fractions as 3/4)<br>
+        • Commit → watch the math resolve visually<br>
+        • Wrong answers draw your ghost next to the truth<br>
+        • 💡 hint ladder in the HUD · integrity reboots, never dead-ends
+      </div>
+      <button id="btn-reset" class="tiny">reset progress</button>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div id="screen-map" class="screen hidden">
+    <div class="maphead">
+      <button id="btn-title" class="tiny">← title</button>
+      <h2>THE SPAN</h2>
+      <div class="cells">⚡ <span id="cellcount">0</span> power cells</div>
+    </div>
+    <div id="worlds"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen hidden">
+    <div class="rcard">
+      <h2 id="r-title">RUN COMPLETE</h2>
+      <div id="r-stars" class="rstars"></div>
+      <div id="r-stats" class="rstats"></div>
+      <div class="rbtns">
+        <button id="btn-replay" class="big">REPLAY</button>
+        <button id="btn-map" class="big ghostbtn">WORLD MAP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
