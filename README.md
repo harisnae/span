@@ -23,6 +23,8 @@ solve; the world resolves.
 Built with vanilla JavaScript, HTML, and CSS on Canvas 2D. No frameworks,
 no dependencies, no build step.
 
+---
+
 ## Features
 
 - Seven worlds covering the full linear algebra curriculum, from vector
@@ -45,6 +47,8 @@ no dependencies, no build step.
   portrait and landscape layouts
 - Progress, stars, and seen-exercise history persist locally in your browser
 
+---
+
 ## The Seven Worlds
 
 | World | Topic | Signature mechanic |
@@ -59,6 +63,8 @@ no dependencies, no build step.
 
 Each world has four depths — Foundation, Core, Advanced, Mastery — plus a
 mixed-level service run for revision.
+
+---
 
 ## How to Play
 
@@ -76,6 +82,8 @@ Integrity is machine health — mistakes cost it, streaks restore it, and a
 depleted bar triggers a system reboot rather than a game over. Hints come in
 a three-tier ladder: concept, formula, first step.
 
+---
+
 ## Technical Highlights
 
 - Single full-screen canvas for gameplay; DOM only for meta screens
@@ -87,6 +95,8 @@ a three-tier ladder: concept, formula, first step.
 - Seen-exercise keys tracked in localStorage enforce the no-repeat guarantee
 - Fully static site, deployable on any static host
 
+---
+
 ## Project Structure
 
     span/
@@ -96,6 +106,8 @@ a three-tier ladder: concept, formula, first step.
     ├── LICENSE
     └── README.md
 
+---
+
 ## Running Locally
 
 Open `index.html` directly in a browser, or serve the folder:
@@ -103,6 +115,8 @@ Open `index.html` directly in a browser, or serve the folder:
     python3 -m http.server 8000
 
 then visit `http://localhost:8000`.
+
+---
 
 ## Deployment
 
@@ -113,20 +127,28 @@ The site is fully static and deploys to GitHub Pages in a few steps:
 3. Under Source, select the main branch and the root folder.
 4. Save. The site goes live at `https://<username>.github.io/span/`.
 
+---
+
 ## Roadmap
 
 - Installable offline play via service worker and web app manifest
 - Per-concept mastery decay feeding the service-run pool
 - Additional worlds: complex vector spaces, numerical methods
 
+---
+
 ## Contributing
 
 Issues and pull requests are welcome. Exercise families are data-driven —
 new problems can be added without touching the engine.
 
+---
+
 ## License
 
 This project is released under the [MIT License](./LICENSE).
+
+---
 
 ## Acknowledgments
 
