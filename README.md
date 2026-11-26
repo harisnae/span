@@ -8,6 +8,8 @@ Live demo: https://harisnae.github.io/span/
 
 </div>
 
+---
+
 ## About
 
 SPAN is a browser-based educational game that teaches linear algebra by making
