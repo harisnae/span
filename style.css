@@ -42,13 +42,13 @@ h1{font-size:clamp(44px,13vw,84px);letter-spacing:.14em;font-weight:800;
 .wcard{background:var(--panel);border:1px solid #1d2a47;border-radius:16px;padding:14px;
   border-top:3px solid var(--wc,#4fc3f7);}
 .wname{font-weight:800;font-size:16px;color:var(--wc,#4fc3f7);}
-.wtag{font-size:11.5px;color:var(--dim);margin:3px 0 12px;}
+.wtag{font-size:12.5px;color:#c3d2ef;margin:3px 0 12px;}
 .lvls{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .lvl{cursor:pointer;border:1px solid #243356;background:var(--panel2);border-radius:10px;
   padding:9px 8px;color:var(--ink);text-align:left;transition:transform .1s;}
 .lvl:active{transform:scale(.96);}
 .lvl .ln{font-weight:800;font-size:13px;color:var(--wc,#4fc3f7);margin-right:6px;}
-.lvl .lnm{font-size:11px;color:var(--dim);}
+.lvl .lnm{font-size:12px;color:#c3d2ef;}
 .lvl .stars{display:block;font-size:13px;color:var(--gold);margin-top:3px;letter-spacing:.1em;}
 .svc{cursor:pointer;margin-top:10px;width:100%;border:1px dashed #2c3d63;background:none;
   color:var(--dim);border-radius:10px;padding:9px;font-size:12.5px;}

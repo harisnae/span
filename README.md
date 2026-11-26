@@ -1,3 +1,5 @@
+<div align="center">
+
 # SPAN
 
 A linear algebra engine — an educational game where you are the processor.
@@ -122,8 +124,9 @@ new problems can be added without touching the engine.
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for details.
+This project is released under the [MIT License](./LICENSE).
 
 ## Acknowledgments
 
-The code for this repository was generated with GLM-5.3. (https://huggingface.co/zai-org/GLM-5.3).
+The code for this repository was generated with 
+[GLM-5.3](https://huggingface.co/zai-org/GLM-5.3).

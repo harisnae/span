@@ -23,6 +23,9 @@ const fDiv=(a,b)=>b.n===0?null:F(a.n*b.d,a.d*b.n);
 const fEq=(a,b)=>a.n===b.n&&a.d===b.d;
 const isZ=a=>a.n===0;
 const fv=a=>a.n/a.d;
+const nv=x=>typeof x==='number'?x:fv(x);
+const fNeg=a=>F(-a.n,a.d);
+const fAbs=a=>F(Math.abs(a.n),a.d);
 const fs=a=>a.d===1?String(a.n):(a.n+'/'+a.d);
 const fParse=s=>{s=(s||'').trim().replace(/−/g,'-');if(!s)return null;
  let m=s.match(/^(-?\d+)\/(-?\d+)$/);if(m){const d=+m[2];if(!d)return null;return F(+m[1],d);}
@@ -59,7 +62,7 @@ function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  cv.style.width=W+'px';cv.style.height=H+'px';
  BASE=Math.round(Math.max(13,Math.min(17,W/24)));
- const hud=Math.max(48,Math.min(66,H*0.08));
+ const hud=Math.max(56,Math.min(80,H*0.095));
  if(W/H>1.05){const dw=Math.min(W*0.42,430);
   zones={hud:{x:0,y:0,w:W,h:hud},scene:{x:0,y:hud,w:W-dw,h:H-hud},deck:{x:W-dw,y:hud,w:dw,h:H-hud}};}
  else{const dh=Math.max(252,Math.min(H*0.42,380));
@@ -209,7 +212,7 @@ const Deck={w:null,ui:[],
   const rows=Math.ceil(n/perRow),rowW=perRow*bw+(perRow-1)*8;
   w.labels.forEach((lb,i)=>{const row=Math.floor(i/perRow),col=i%perRow;
    const bx=area.x+(area.w-rowW)/2+col*(bw+8),by=area.y+10+row*(bh+26);
-   txt(lb,bx+bw/2,by-8,10.5,'#8fa3c8');
+    txt(lb,bx+bw/2,by-8,11.5,'#c3d2ef');
    const act=i===w.active;
    ctx.fillStyle=act?'rgba(79,195,247,.16)':'rgba(255,255,255,.07)';rr(bx,by,bw,bh,8);ctx.fill();
    ctx.strokeStyle=act?WCOL[G.run.world]:'rgba(255,255,255,.18)';ctx.lineWidth=act?2:1;rr(bx,by,bw,bh,8);ctx.stroke();
@@ -241,13 +244,11 @@ const Deck={w:null,ui:[],
    this.ui.push({x:cx-bw/2,y:cy-bh/2,w:bw,h:bh,cb:()=>{sClick();Deck.key(k);}});});},
  drawRowop(z){const w=this.w,top={x:z.x+10,y:z.y+8,w:z.w-20,h:z.h*.36};
   txt('MOVES: '+w.moves,z.x+z.w-12,z.y+16,11,'#8fa3c8','right');
-  if(w.stage==='op'){
+  
+    if(w.stage==='op'){
    txt('Choose an operation:',top.x,top.y+12,12.5,'#e8eefc','left');
-   const names=['⇄ Swap rows','× Scale row','＋ Row combo'];
-   names.forEach((nm,i)=>this.chip(top.x,top.y+26+i*0+Math.floor(i/1)*0+ (i*0),0,0,'',null)); // placeholder
-   // (drawn properly below)
-   names.forEach((nm,i)=>{const cyy=top.y+26+i*0;});
    const ch=44,gap=8;let y=top.y+26;
+   
    ['⇄ Swap rows','× Scale row','＋ Row combo'].forEach((nm,i)=>{
     this.chip(top.x,y,Math.min(top.w,190),ch,nm,()=>{sClick();w.opKind=['swap','scale','combo'][i];
      w.stage='rows';w.pickA=-1;w.src=-1;w.tgt=-1;w.need=i===2?'src':'';G.dirty=true;});
@@ -605,12 +606,14 @@ reg('m_add',2,0,r=>{const A=m2r(r),B=m2r(r),R=A.map((row,i)=>vAdd(row,B[i]));
   given:{A,B,res:R},input:{type:'grid',rows:2,cols:2},
   validate:a=>mEq(chunk(a,2),R),answer:'A+B = '+mStr(R),
   hints:['Add entry-wise: (A+B)ᵢⱼ = aᵢⱼ + bᵢⱼ.','Add the top-left entries first.','(A+B)₁₁ = '+fs(R[0][0])+'.']};});
+  
 reg('m_matvec',2,0,r=>{const A=m2r(r),v=rv2(r,4),R=mMulV(A,v);
  return{title:'PART ROUTER',concept:'matrix-vector',anim:{kind:'cells'},
   prompt:'Route part v = '+vs(v)+' through station A (shown). Compute Av.',
-  given:{A,v,res:R},input:bx(['(Av)₁','(Av)₂']),
+  given:{A,v,res:[R]},input:bx(['(Av)₁','(Av)₂']),
   validate:a=>a.every((x,i)=>fEq(x,R[i])),answer:'Av = '+vs(R),
   hints:['Av = x·(col 1) + y·(col 2).','Row 1: '+fs(A[0][0])+'·'+fs(v[0])+' + '+fs(A[0][1])+'·'+fs(v[1])+'.','(Av)₁ = '+fs(R[0])+'.']};});
+  
 reg('m_trans',2,0,r=>{const A=[0,1].map(()=>[RI(r,-5,5),RI(r,-5,5),RI(r,-5,5)]).map(x=>x.map(F));
  const T=[[A[0][0],A[1][0]],[A[0][1],A[1][1]],[A[0][2],A[1][2]]];
  return{title:'MIRROR STATION',concept:'transpose',anim:{kind:'cells'},
@@ -637,14 +640,16 @@ reg('m_det2',2,2,r=>{const A=m2r(r,5),d=fSub(fMul(A[0][0],A[1][1]),fMul(A[0][1],
   given:{A},input:bx(['det A']),
   validate:a=>fEq(a[0],d),answer:'det A = '+fs(d),
   hints:['For 2×2: det = ad − bc.','det = '+fs(A[0][0])+'·'+fs(A[1][1])+' − '+fs(A[0][1])+'·'+fs(A[1][0])+'.','The value is '+fs(d)+'.']};});
+  
 reg('m_inv2',2,2,r=>{const d=pick(r,[-2,-1,1,2]);const a=RI(r,1,3),e=RI(r,-3,3)||2;
  const c=a*e-d;const A=[[F(a),f1],[F(c),F(e)]];
  return{title:'REVERSE STATION',concept:'inverse',anim:{kind:'inv'},
   prompt:'Program the reverse station: enter A⁻¹ for the matrix shown (checked as A·A⁻¹ = I).',
   given:{A},input:{type:'grid',rows:2,cols:2},
   validate:ans=>mEq(mMul(A,chunk(ans,2)),I2),
-  answer:'A⁻¹ = '+mStr(mMul(A,I2))==='x'?'':'A⁻¹ exists since det = '+fs(F(d)),
+  answer:'A⁻¹ = (1/'+d+')·['+fs(A[1][1])+' '+fs(fNeg(A[0][1]))+' ; '+fs(fNeg(A[1][0]))+' '+fs(A[0][0])+']',
   hints:['2×2 inverse: swap diagonal, negate off-diagonal, divide by det.','det A = '+fs(F(d))+'.','Divide every entry of ['+fs(A[1][1])+' '+fs(fNeg(A[0][1]))+'; '+fs(fNeg(A[1][0]))+' '+fs(A[0][0])+'] by '+fs(F(d))+'.']};});
+  
 reg('m_sing',2,3,r=>{const b=RI(r,-4,4),c=RI(r,-4,4);
  return{title:'COLLAPSE POINT',concept:'singular',anim:{kind:'sing'},
   prompt:'Find k so that the station [[1, '+b+'], ['+c+', k]] is singular (det = 0).',
@@ -701,17 +706,17 @@ reg('sp_null',3,2,r=>{let a,b;do{a=RI(r,-3,3);b=RI(r,-3,3);}while(!a&&!b);
    const Av=mMulV(A,v);return vIsZ(Av);},
   answer:'N(A) = span{('+(-b)+', '+a+')} — any nonzero multiple',
   hints:['Solve a·v₁ + b·v₂ = 0.','Try v = (−b, a).','('+(-b)+', '+a+') works.']};});
+  
 reg('sp_rank',3,2,r=>{const rk=r()<.5?1:2;let M;
  if(rk===1){const a=RI(r,-3,3)||2,b=RI(r,-3,3)||1,k=RI(r,2,3);
   M=[[F(a),F(b)],[F(a*k),F(b*k)]];}
- else{[M]=[rv2i(r,3).map(([u,v])=>[[u[0],v[0]],[u[1],v[1]]])];
-  M=[[[F(fv(u[0])),F(fv(v[0]))],[F(fv(u[1])),F(fv(v[1]))]]][0];
-  const p=rv2i(r,3);M=[[p[0][0],p[1][0]],[p[0][1],p[1][1]]];}
+ else{const p=rv2i(r,3);M=[[p[0][0],p[1][0]],[p[0][1],p[1][1]]];}
  return{title:'PIVOT COUNT',concept:'rank',anim:{kind:'rank'},
   prompt:'Count the rank of A = '+mStr(M)+'.',
   given:{mat:M,rank:rk},input:bx(['rank']),
   validate:a=>fEq(a[0],F(rk)),answer:'rank = '+rk,
   hints:['Row reduce; count pivot columns.','Are the rows multiples of each other?','rank = '+rk+'.']};});
+  
 reg('sp_ranknull',3,3,r=>{const m=RI(r,3,6),n=RI(r,3,7),rk=RI(r,1,Math.min(m,n));
  return{title:'DIMENSION SPLIT',concept:'rank-nullity',anim:{kind:'bars'},
   prompt:'A is '+m+'×'+n+' with rank '+rk+'. Compute nullity(A) and nullity(Aᵀ).',
@@ -765,12 +770,14 @@ reg('t_geom',4,1,r=>{const g=pick(r,GEOM),M=g[1].map(row=>row.map(F));
   given:{M,p:p.map(F)},input:bx(['x′','y′']),
   validate:a=>a.every((x,i)=>fEq(x,F(q[i]))),answer:'('+p[0]+', '+p[1]+') → ('+q[0]+', '+q[1]+')',
   hints:['Apply the matrix to the point.','x′ = '+M[0][0].n+'·'+p[0]+' + '+M[0][1].n+'·'+p[1]+'.','x′ = '+q[0]+'.']};});
+  
 reg('t_matrix',4,1,r=>{const A=m2r(r,3);
  return{title:'PROJECTOR CODE',concept:'standard-matrix',anim:{kind:'morph'},
   prompt:'T(e₁) = '+vs(A[0])+', T(e₂) = '+vs(A[1])+' (columns shown). Enter the standard matrix A.',
-  given:{A},input:{type:'grid',rows:2,cols:2},
+  given:{M:A},input:{type:'grid',rows:2,cols:2},
   validate:a=>mEq(chunk(a,2),A),answer:'A = '+mStr(A),
   hints:['Images of e₁, e₂ become the columns.','Column 1 is T(e₁) = '+vs(A[0])+'.','A₁₁ = '+fs(A[0][0])+'.']};});
+  
 reg('t_coords',4,2,r=>{const B=pick(r,[[[1,1],[1,-1]],[[1,0],[1,1]],[[2,0],[0,2]],[[1,2],[0,1]]]);
  const b=B.map(v=>v.map(F));const c1=RI(r,-3,3)||2,c2=RI(r,-3,3)||1;
  const P=vAdd(vScale(F(c1),b[0]),vScale(F(c2),b[1]));
@@ -823,14 +830,18 @@ reg('o_norm',5,0,r=>{const t=pick(r,r()<.5?TRIP2:TRIP3),v=t.map(F);
   given:{u:v,v:v,normF:n},input:bx(['‖v‖']),
   validate:a=>fEq(a[0],n),answer:'‖v‖ = '+fs(n),
   hints:['‖v‖ = √(v·v).','Pythagorean triple.','‖v‖ = '+fs(n)+'.']};});
-const ANGS=[['(1, 0)',0],['(1, 1)',45],['(1, √3)',60],['(0, 1)',90],['(−1, 1)',135],['(−1, 0)',180]];
+  
+const ANGS=[['(1, 0)',0,[1,0]],['(1, 1)',45,[1,1]],['(1, √3)',60,[1,Math.sqrt(3)]],
+ ['(0, 1)',90,[0,1]],['(−1, 1)',135,[-1,1]],['(−1, 0)',180,[-1,0]]];
 reg('o_angle',5,1,r=>{const a=pick(r,ANGS);
+ const opts=['0°','45°','60°','90°','135°','180°'];
  return{title:'SWEEP GAUGE',concept:'angle',anim:{kind:'arc'},
   prompt:'Rod u = (1, 0), rod v = '+a[0]+'. What is the angle between them?',
-  given:{u:[f1,f0],v:a[0],ang:a[1]},input:ch(['0°','45°','60°','90°','135°','180°']),
-  validate:ans=>['0°','45°','60°','90°','135°','180°'].indexOf(a[0]===undefined?'':a[0]+'')>=0&&ans[0]===a[1],
+  given:{u:[f1,f0],v:a[2],ang:a[1]},input:ch(opts),
+  validate:ans=>ans[0]===opts.indexOf(a[1]+'°'),
   answer:'θ = '+a[1]+' — cos θ = (u·v)/(‖u‖‖v‖)',
   hints:['cos θ = (u·v)/(‖u‖‖v‖).','Compute the dot product and lengths.','θ = '+a[1]+'°.']};});
+  
 reg('o_proj',5,1,r=>{const u=pick(r,[[1,1],[1,0],[0,1],[2,0],[1,2],[2,1],[3,0],[0,3]]).map(F);
  const t=RI(r,-3,3)||2;const p=vScale(F(t),u);
  const w=[fNeg(u[1]),u[0]];const v=vAdd(p,vScale(F(RI(r,-2,2)||1),w));
@@ -962,7 +973,7 @@ function sceneT(sr,ex,rt){const t=(rt.phase==='anim'||rt.phase==='verdict')?rt.a
 function drawPromptAndScene(){
  const z=zones.scene,ex=G.rt.ex;
  ctx.fillStyle='#0a1120';ctx.fillRect(z.x,z.y,z.w,z.h);
- const psize=Math.max(12,Math.min(14,BASE-1));
+ const psize=Math.max(13,Math.min(16,BASE));
  const lines=wrapLines(ex.prompt,z.w-70,psize);
  const chipH=psize+12;
  const ph=Math.min(8+chipH+14+lines.length*(psize*1.5+4)+6,z.h*0.42);
@@ -970,7 +981,7 @@ function drawPromptAndScene(){
  const tw=ctx.measureText(ex.title).width+26;
  ctx.fillStyle=WCOL[G.run.world];rr(z.x+10,z.y+8,tw,chipH,7);ctx.fill();
  txt(ex.title,z.x+10+tw/2,z.y+8+chipH/2,psize-1,'#06121f','center','700');
- lines.forEach((L,i)=>txt(L,z.x+18,z.y+8+chipH+14+(psize*1.5+4)*i,psize,'#cdd9f2','left'));
+ lines.forEach((L,i)=>txt(L,z.x+18,z.y+8+chipH+14+(psize*1.5+4)*i,psize,'#eef3ff','left'));
  const sr={x:z.x+6,y:z.y+ph+8,w:z.w-12,h:z.h-ph-14};
  ctx.save();rr(sr.x,sr.y,sr.w,sr.h,12);ctx.clip();
  SCENES[G.run.world](sr,ex,G.rt);
@@ -1062,12 +1073,15 @@ function sceneVec(sr,ex,rt){const g=new Grid(sr,10);g.draw();const gv=ex.given,t
   break;}}}
 
 /* --- world 2: the eliminator --- */
+
 function sceneSys(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt);
  const hasLines=gv.lines;const pw=hasLines?Math.min(sr.w*.42,170):sr.w*.5;
- const panel=matPanel(sr.x+12,sr.y+14,rt.mat||gv.mat,
+ let panel=null;
+ if(rt.mat||gv.mat)panel=matPanel(sr.x+12,sr.y+14,rt.mat||gv.mat,
   {cs:Math.min(30,(sr.h-30)/4),rowLabels:['R1','R2','R3'].slice(0,(rt.mat||gv.mat).length)});
  if(!hasLines){ // 3x3 / chem / interp / general visuals
-  const rest={x:sr.x+12+panel.w+16,y:sr.y+10,w:sr.w-panel.w-40,h:sr.h-20};
+  const rest=panel?{x:sr.x+12+panel.w+16,y:sr.y+10,w:sr.w-panel.w-40,h:sr.h-20}
+   :{x:sr.x+12,y:sr.y+10,w:sr.w-24,h:sr.h-20};
   if(ex.anim.kind==='sys3'||ex.anim.kind==='general'){
    const iso=new Iso(rest);iso.axes();
    let pt=null;
@@ -1102,7 +1116,6 @@ function sceneSys(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt);
  const plot={x:sr.x+12+pw+10,y:sr.y+10,w:sr.w-pw-34,h:sr.h-20};
  const g=new Grid(plot,10);g.draw();
  const rows=(rt.mat||gv.mat).map(r=>r.map(fv));
- let k2=null;
  if(gv.type==='paramk'){const kNow=(rt.phase==='input')?2*gv.a+3:
    (rt.playerAns?fv(rt.playerAns[0]):2*gv.a+3);
   rows[1]=[2,kNow,2*gv.b];}
@@ -1120,6 +1133,7 @@ function sceneSys(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt);
    g.X(ip[0]),g.Y(ip[1])-18,11,'#7ee2a8');}
  if(rt.phase!=='input'&&!rt.ok&&rt.playerAns&&rt.playerAns.length>=2)
   drawX(g,fv(rt.playerAns[0]),fv(rt.playerAns[1]));}
+  
 function star2(x,y){ctx.fillStyle='#ffd54f';ctx.beginPath();
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:11;
   ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();ctx.fill();}
@@ -1152,6 +1166,7 @@ function sceneMat(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt);
     txt(L,sr.x+sr.w/2,sr.y+sr.h*0.32+i*26,13,'#7ee2a8');ctx.globalAlpha=1;});}
   return;}
  // square morph family
+ 
  const g=new Grid(sr,6);g.draw();
  const sq=(M,alpha,color)=>{const c=[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>
    [lerp(x,M[0][0]*x+M[0][1]*y,alpha),lerp(y,M[1][0]*x+M[1][1]*y,alpha)]);
@@ -1276,6 +1291,8 @@ function sceneSpace(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
 /* --- world 5: hologram lab --- */
 function sceneHolo(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
  const g=new Grid(sr,6);g.draw();
+ const mnum=M=>M.map(r=>r.map(nv));
+ const ghostGrid=()=>ex.input.type==='grid'&&rt.phase!=='input'&&!rt.ok&&rt.playerAns&&rt.playerAns.length>=4;
  const applyM=(p,M)=>[M[0][0]*p[0]+M[0][1]*p[1],M[1][0]*p[0]+M[1][1]*p[1]];
  const morphGrid=(M,color,glitch)=>{ctx.strokeStyle=color;ctx.lineWidth=1.5;
   for(let i=-6;i<=6;i++){
@@ -1288,19 +1305,17 @@ function sceneHolo(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
     ctx.stroke();});}};
  switch(ex.anim.kind){
  case 'morph':{
-  if(gv.linear!==undefined&&!gv.linear){morphGrid([[1,0],[0,1]],'rgba(244,143,177,.7)',true);
+  if(gv.linear===false){morphGrid(I2f(),'rgba(244,143,177,.7)',true);
    if(tt>.5)txt('non-linear — the grid breaks',sr.x+sr.w/2,sr.y+sr.h-22,13,'#f48fb1');}
-  else{let M=[[1,0],[0,1]];
-   if(gv.M)M=gv.M.map(r=>r.map(fv));
-   else if(gv.M1&&gv.M2){const M1=gv.M1.map(r=>r.map(fv)),M2=gv.M2.map(r=>r.map(fv));
-    M=tt<.5?lerpM(I2f(),M1,tt*2):lerpM(M1,mMulF(M2,M1),(tt-.5)*2);}
-   else M=lerpM(I2f(),M.map(r=>r.map(fv)),tt);
-   morphGrid(M,'rgba(77,208,225,.75)');
-   if(gv.M1&&gv.M2&&tt>.5)morphGrid(mMulF(gv.M2.map(r=>r.map(fv)),gv.M1.map(r=>r.map(fv))),'rgba(126,226,168,.9)');
-   if(gv.M&&rt.phase!=='input'&&!rt.ok&&rt.playerAns)
-    morphGrid(chunk(rt.playerAns,2).map(r=>r.map(fv)),'rgba(239,91,110,.8)');}
+  else if(gv.M1&&gv.M2){const M1=mnum(gv.M1),M2=mnum(gv.M2),C=mMulF(M2,M1);
+   morphGrid(tt<.5?lerpM(I2f(),M1,tt*2):lerpM(M1,C,(tt-.5)*2),'rgba(77,208,225,.75)');
+   if(tt>.5)morphGrid(C,'rgba(126,226,168,.9)');
+   if(ghostGrid())morphGrid(chunk(rt.playerAns,2).map(r=>r.map(fv)),'rgba(239,91,110,.8)');}
+  else{const target=gv.M?mnum(gv.M):I2f();
+   morphGrid(lerpM(I2f(),target,tt),'rgba(77,208,225,.75)');
+   if(ghostGrid())morphGrid(chunk(rt.playerAns,2).map(r=>r.map(fv)),'rgba(239,91,110,.8)');}
   break;}
- case 'point':{const M=lerpM(I2f(),gv.M.map(r=>r.map(fv)),tt);
+ case 'point':{const M=lerpM(I2f(),mnum(gv.M||gv.A),tt);
   morphGrid(M,'rgba(77,208,225,.35)');
   const poly=[[1,1],[-2,1],[-1,3]];
   ctx.beginPath();poly.forEach((p,i)=>{const q=applyM(p,M);
@@ -1314,13 +1329,10 @@ function sceneHolo(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
   break;}
  case 'coords':{morphGrid(I2f(),'rgba(255,255,255,.12)');
   const b=gv.B;
-  // B-grid
   ctx.strokeStyle='rgba(77,208,225,.55)';ctx.lineWidth=1.5;
   for(let k=-4;k<=4;k++){
-   [[k,0,0,1],[0,k,1,0]].forEach(()=>{});
    const d1=[fv(b[0][0]),fv(b[0][1])],d2=[fv(b[1][0]),fv(b[1][1])];
-   [[d1,d2,k],[d2,d1,k]].forEach(([da,db])=>{
-    ctx.beginPath();
+   [[d1,d2],[d2,d1]].forEach(([da,db])=>{ctx.beginPath();
     for(let s=0;s<=10;s++){const u=s/10;
      const p=[(u-0.5)*4*da[0]+k*db[0],(u-0.5)*4*da[1]+k*db[1]];
      const X=g.X(p[0]),Y=g.Y(p[1]);s?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
@@ -1344,6 +1356,7 @@ function sceneHolo(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
   if(Math.abs(Av[0])<1e-9&&Math.abs(Av[1])<1e-9&&tt>=1){
    dot(g2,0,0,'#7ee2a8',10);txt('dead pixel: Av = 0',g2.X(0),g2.Y(0)-20,12,'#7ee2a8');}
   break;}}}
+  
 function lerpM(A,B,t){return A.map((r,i)=>r.map((v,j)=>lerp(v,B[i][j],t)));}
 function I2f(){return[[1,0],[0,1]];}
 
@@ -1351,10 +1364,12 @@ function I2f(){return[[1,0],[0,1]];}
 function sceneOrth(sr,ex,rt){const gv=ex.given,t=sceneT(sr,ex,rt),tt=easeIO(t);
  const g=new Grid(sr,8);g.draw();
  switch(ex.anim.kind){
+ 
  case 'arc':{const u=gv.u,v=gv.v;
-  arrow(g,0,0,fv(u[0]),fv(u[1]),'#4fc3f7',4);
-  arrow(g,0,0,fv(v[0]),fv(v[1]),'#ffe082',4);
-  const a1=Math.atan2(-fv(u[1]),fv(u[0])),a2=Math.atan2(-fv(v[1]),fv(v[0]));
+  arrow(g,0,0,nv(u[0]),nv(u[1]),'#4fc3f7',4);
+  arrow(g,0,0,nv(v[0]),nv(v[1]),'#ffe082',4);
+  const a1=Math.atan2(-nv(u[1]),nv(u[0])),a2=Math.atan2(-nv(v[1]),nv(v[0]));
+  
   ctx.strokeStyle='#ffd54f';ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(g.X(0),g.Y(0),34,Math.min(a1,a2),Math.min(a1,a2)+Math.abs(a2-a1)*tt);ctx.stroke();
   if(ex.concept==='dot-product'||ex.concept==='norm-2'){
@@ -1601,18 +1616,22 @@ function drawHUD(){const z=zones.hud,r=G.run;
  txt('✕',e.x+e.w/2,e.y+e.h/2,16,'#8fa3c8');
  ctx.fillStyle='rgba(255,255,255,.08)';rr(h.x,h.y,h.w,h.h,8);ctx.fill();
  txt('💡',h.x+h.w/2,h.y+h.h/2,15,'#ffd54f');
- txt(WORLDS[r.world].name+' · L'+(r.level+1)+' '+LVLN[r.level],
-  z.x+z.w/2,z.y+z.h*0.36,BASE-2,'#e8eefc','center','600');
- const bw=z.w*0.3,bx=z.x+14,by=z.y+z.h-13;
- ctx.fillStyle='rgba(255,255,255,.1)';rr(bx,by-7,bw,9,4);ctx.fill();
- ctx.fillStyle=r.integrity>50?'#4caf7d':r.integrity>25?'#ffd54f':'#ef5b6e';
- if(r.integrity>0){rr(bx,by-7,Math.max(6,bw*r.integrity/100),9,4);ctx.fill();}
- txt('INTEGRITY',bx+bw+8,by-3,9.5,'#8fa3c8','left');
- if(r.streak>1)txt('🔥'+r.streak,z.x+z.w-56,by-3,12,'#ffd54f','left');
- const n=r.exs.length;
+  txt(WORLDS[r.world].name+' · L'+(r.level+1)+' '+LVLN[r.level],
+  z.x+z.w/2,z.y+z.h*0.30,BASE-2,'#e8eefc','center','600');
+  
+ // exercise pips — upper row
+ const n=r.exs.length,pipY=z.y+z.h-27;
  for(let i=0;i<n;i++){const px=z.x+z.w/2-(n*14)/2+i*14;
-  ctx.beginPath();ctx.arc(px,by-3,4,0,7);
-  ctx.fillStyle=i<r.idx?'#4fc3f7':i===r.idx?'#ffffff':'rgba(255,255,255,.18)';ctx.fill();}}
+  ctx.beginPath();ctx.arc(px,pipY,4,0,7);
+  ctx.fillStyle=i<r.idx?'#4fc3f7':i===r.idx?'#ffffff':'rgba(255,255,255,.18)';ctx.fill();}
+ // integrity bar — BELOW the pips
+ const bw=z.w*0.28,bx=z.x+52,barY=z.y+z.h-9;
+ ctx.fillStyle='rgba(255,255,255,.1)';rr(bx,barY-4,bw,8,4);ctx.fill();
+ ctx.fillStyle=r.integrity>50?'#4caf7d':r.integrity>25?'#ffd54f':'#ef5b6e';
+ if(r.integrity>0){rr(bx,barY-4,Math.max(6,bw*r.integrity/100),8,4);ctx.fill();}
+ txt('INTEGRITY',bx+bw+8,barY,9.5,'#8fa3c8','left');
+ if(r.streak>1)txt('🔥'+r.streak,z.x+z.w-66,barY,12,'#ffd54f','left');}
+  
 function drawVerdict(){const rt=G.rt,z=zones.scene;
  const a=Math.min(1,rt.verdictT/250);
  ctx.globalAlpha=a;
