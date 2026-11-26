@@ -7,7 +7,6 @@ A linear algebra engine — an educational game where you are the processor.
 Live demo: https://harisnae.github.io/span/
 
 </div>
----
 
 ## About
 
